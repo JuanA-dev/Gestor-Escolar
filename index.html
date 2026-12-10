@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo gestión escolar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141012);--panel:light-dark(#f6f2f2,#1f181b);--card:light-dark(#ffffff,#241c20);
+--ink:light-dark(#1c1416,#f6eef0);--mute:light-dark(#66595d,#b8a9ad);--line:light-dark(#e8e0e1,#3a2d32);
+--pri:light-dark(#8a1f30,#ff9fae);--onpri:light-dark(#ffffff,#140a0d);--side:light-dark(#6b1724,#3b0d15);
+--coral:light-dark(#b45309,#ffb35c);--ok:light-dark(#0b7a53,#53d6a0);--warn:light-dark(#a35f00,#ffc062);--bad:light-dark(#c3301d,#ff7b69)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,3.4vw,40px);font-weight:800}
+h2{font-size:22px;font-weight:800}
+h3{font-size:17px;font-weight:700}
+p{margin:0}
+a{color:var(--pri)}
+.mute{color:var(--mute)}
+.sm{font-size:14px}
+.top{display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap;padding:10px max(2vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:6}
+.brand{display:flex;gap:10px;align-items:center;text-decoration:none;color:var(--ink)}
+.brand .logo,.brand svg{width:44px;height:44px;flex:none;object-fit:contain}
+.brand .logo{border-radius:8px;background:#fff}
+.logo-prev{display:flex;gap:14px;align-items:center;padding:14px;border:1px dashed var(--line);border-radius:12px}
+.logo-prev img,.logo-prev svg{width:72px;height:72px;object-fit:contain;flex:none;border-radius:10px;background:#fff}
+.swatch{display:flex;gap:10px;align-items:center}
+.swatch input[type=color]{width:56px;padding:4px;flex:none}
+.brand b{display:block;font-size:18px;font-weight:800;line-height:1.1}
+.brand small{display:block;color:var(--mute);font-size:13px}
+.roles{display:flex;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:4px;gap:4px;margin-inline:auto}
+.roles a{padding:0 14px;border-radius:9px;text-decoration:none;color:var(--mute);font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center}
+.roles a.on{background:var(--pri);color:var(--onpri)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.note{font-size:13px;color:var(--mute);padding:6px max(2vw,16px);background:var(--panel);border-bottom:1px solid var(--line)}
+.btn{font:inherit;font-weight:700;font-size:15px;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid transparent;background:var(--pri);color:var(--onpri);cursor:pointer;white-space:nowrap}
+.btn:hover{filter:brightness(1.08)}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn.ok{background:var(--ok);color:var(--onpri)}
+.btn.bad{background:transparent;color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,transparent)}
+.btn.s{min-height:40px;font-size:14px;padding:0 12px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--pri) 50%,transparent);outline-offset:2px}
+.shell{display:grid;grid-template-columns:230px minmax(0,1fr);min-height:calc(100vh - 100px)}
+.side{background:var(--side);color:#fff;padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side a{color:#f6dfe3;text-decoration:none;font-weight:600;padding:0 14px;min-height:44px;display:flex;align-items:center;justify-content:space-between;border-radius:10px;white-space:nowrap}
+.side a.on,.side a:hover{background:rgba(255,255,255,.14);color:#fff}
+.side .badge{background:#ffd166;color:#2a0d12;border-radius:99px;font-size:12px;padding:1px 8px;font-weight:800}
+.side-foot{margin-top:auto;font-size:13px;color:#efc9cf;padding:12px 14px;border-top:1px solid rgba(255,255,255,.18)}
+.main{padding:clamp(18px,3vw,34px) max(3vw,16px);display:grid;gap:20px;align-content:start;max-width:1240px;width:100%}
+.main.wide{margin:0 auto}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:12px}
+.kpi{background:var(--panel);border-radius:14px;padding:14px 16px}
+.kpi b{font-size:clamp(28px,3vw,36px);font-weight:800;display:block;line-height:1.1;font-variant-numeric:tabular-nums}
+.kpi span{color:var(--mute);font-size:14px}
+.kpi.alert b{color:var(--coral)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:16px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:12px;align-content:start}
+.chip{--c:var(--mute);display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--c);font-weight:700;white-space:nowrap}
+.chip.ok{--c:var(--ok)}.chip.warn{--c:var(--warn)}.chip.bad{--c:var(--bad)}.chip.pri{--c:var(--pri)}
+.list{display:grid}
+.item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.item:first-child{border-top:0}
+.item .acts{display:flex;gap:8px;flex-wrap:wrap}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tr.row{cursor:pointer}
+.tbl tr.row:hover td{background:var(--panel)}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:8px;background:var(--panel);border-radius:9px;overflow:hidden;width:100%;min-width:70px}
+.meter i{display:block;height:100%;background:var(--pri)}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--panel)}
+.bar i{display:block;height:100%}
+.bars{display:grid;gap:10px}
+.brow{display:grid;grid-template-columns:minmax(90px,150px) minmax(0,1fr) max-content;gap:12px;align-items:center;font-size:15px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+.filters .field{flex:1 1 170px}
+.field{display:grid;gap:5px}
+label,.lbl{font-weight:600;font-size:14px}
+input,select,textarea{font:inherit;font-size:16px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+textarea{min-height:80px;resize:vertical}
+.err{color:var(--bad);font-size:13px;min-height:0}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px;margin:0}
+legend{font-weight:800;padding:0 6px}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:14px;font-weight:500}
+.check input{width:22px;height:22px;min-height:0;flex:none;margin-top:1px}
+.pager{display:flex;gap:8px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+.fam{display:grid;grid-template-columns:minmax(0,410px) minmax(0,1fr);gap:clamp(20px,4vw,48px);padding:clamp(16px,3vw,36px) max(3vw,16px);max-width:1120px;margin:0 auto;align-items:start}
+.phone{border:1px solid var(--line);border-radius:30px;background:var(--bg);overflow:hidden;box-shadow:0 22px 40px -26px rgba(20,24,70,.45)}
+.ph-top{background:var(--side);color:#fff;padding:18px 18px 20px;display:grid;gap:12px}
+.ph-top small{color:#f2cdd3}
+.kids{display:flex;gap:8px;flex-wrap:wrap}
+.kids button{font:inherit;font-size:14px;font-weight:700;min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.kids button.on{background:#fff;color:var(--side)}
+.ph-body{padding:16px;display:grid;gap:14px;min-height:520px;align-content:start}
+.ptabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line);background:var(--bg);position:sticky;bottom:0}
+.ptabs a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;text-decoration:none;color:var(--mute);font-size:13px;font-weight:700}
+.ptabs a.on{color:var(--pri)}
+.ptabs svg{width:22px;height:22px}
+.steps{display:grid;gap:8px;counter-reset:s}
+.step{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px}
+.dot{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none;background:var(--panel);color:var(--mute)}
+.dot.ok{background:var(--ok);color:var(--onpri)}
+.status{border-radius:14px;padding:14px;background:color-mix(in srgb,var(--warn) 12%,var(--bg));display:grid;gap:4px}
+.status.ok{background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.status.bad{background:color-mix(in srgb,var(--bad) 10%,var(--bg))}
+.fam-aside{display:grid;gap:14px;align-content:start}
+.fam-aside ul{margin:0;padding-left:20px;display:grid;gap:8px}
+.track{display:flex;gap:4px;margin-top:6px}
+.track i{flex:1;height:6px;border-radius:4px;background:var(--panel)}
+.track i.on{background:var(--pri)}
+.track i.bad{background:var(--bad)}
+dialog{border:0;border-radius:18px;padding:0;width:min(880px,94vw);max-height:90vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(10,12,30,.55)}
+.dlg{padding:20px;display:grid;gap:14px}
+.dlg-h{display:flex;justify-content:space-between;gap:12px;align-items:start}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{font:inherit;font-weight:700;font-size:15px;background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);min-height:44px;padding:0 12px;cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--pri);border-color:var(--pri)}
+.dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:10px 18px;margin:0}
+.dl div{border-bottom:1px solid var(--line);padding-bottom:8px}
+.dl dt{font-size:13px;color:var(--mute)}
+.dl dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+.paper{background:#fff;color:#151826;border:1px solid #d9dbe6;border-radius:6px;padding:clamp(18px,4vw,36px);display:grid;gap:14px}
+.paper h3{text-align:center;font-size:19px;letter-spacing:.02em}
+.paper .hd{display:flex;gap:12px;align-items:center;border-bottom:2px solid #6b1724;padding-bottom:10px}
+.paper .sig{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:26px;text-align:center;font-size:14px}
+.paper .sig div{border-top:1px solid #151826;padding-top:6px}
+.paper .ver{display:flex;gap:14px;align-items:center;font-size:13px;color:#4b5168;border-top:1px dashed #c9ccda;padding-top:12px}
+.paper svg.qr{width:86px;height:86px;flex:none}
+.code{font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.04em;white-space:nowrap}
+#toast{position:fixed;bottom:22px;left:50%;transform:translate(-50%,10px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;transition:.2s;pointer-events:none;z-index:50;font-weight:600;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.empty{color:var(--mute);padding:14px 0}
+@media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.side{flex-direction:row;overflow-x:auto;padding:8px 12px}.side-foot{display:none}.roles{margin-inline:0}}
+@media(max-width:760px){.fam{grid-template-columns:minmax(0,1fr);padding:0}.phone{border:0;border-radius:0;box-shadow:none}.fam-aside{padding:0 16px 24px}}
+@media(max-width:600px){.tbl{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:4px 6px}.stack td::before{content:attr(data-l);color:var(--mute);font-size:13px}.brow{grid-template-columns:minmax(0,1fr) max-content}.brow .bar{grid-column:1/-1;grid-row:2}.tools .btn{min-height:40px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" id="brand" href="#secretaria" aria-label="Inicio"></a>
+  <nav class="roles" aria-label="Cambiar de vista">
+    <a data-r="familia" href="#familia">Familia</a>
+    <a data-r="secretaria" href="#secretaria">Secretaría</a>
+    <a data-r="rectorado" href="#rectorado">Rectorado</a>
+  </nav>
+  <div class="tools">
+    <button class="btn ghost s" data-act="verify-open">Verificar documento</button>
+    <button class="btn ghost s" data-act="reset">Reiniciar demo</button>
+  </div>
+</header>
+<p class="note" id="note"></p>
+<div id="app"></div>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+{
+const $=(s,e=document)=>e.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY='gestion-escolar-demo-v8',AL='2026–2027',AN='2027–2028';
+const COURSES=[['INI1A','Inicial','Inicial 1','A',20,'Matutina'],['INI2A','Inicial','Inicial 2','A',25,'Matutina'],['1A','EGB Preparatoria','1.º EGB','A',32,'Matutina'],['2A','EGB Elemental','2.º EGB','A',32,'Matutina'],['3A','EGB Elemental','3.º EGB','A',32,'Matutina'],['4A','EGB Elemental','4.º EGB','A',32,'Matutina'],['5A','EGB Media','5.º EGB','A',32,'Matutina'],['6A','EGB Media','6.º EGB','A',32,'Matutina'],['7A','EGB Media','7.º EGB','A',32,'Matutina'],['8A','EGB Superior','8.º EGB','A',32,'Matutina'],['9A','EGB Superior','9.º EGB','A',32,'Matutina'],['10A','EGB Superior','10.º EGB','A',32,'Matutina'],['1BA','Bachillerato','1.º BGU','A',35,'Matutina'],['2BA','Bachillerato','2.º BGU','A',35,'Matutina'],['3BA','Bachillerato','3.º BGU','A',35,'Matutina'],['1BN','Bachillerato','1.º BGU','N',20,'Nocturna'],['2BN','Bachillerato','2.º BGU','N',20,'Nocturna'],['3BN','Bachillerato','3.º BGU','N',20,'Nocturna']].map(([id,nivel,grado,par,cap,jor],i)=>({id,nivel,grado,par,cap,jor,ord:i,nombre:grado+' '+par+(jor==='Nocturna'?' (nocturna)':'')}));
+const CM=Object.fromEntries(COURSES.map(c=>[c.id,c]));
+const NIVELES=[...new Set(COURSES.map(c=>c.nivel))];
+const DOCS=[{k:'promocion',n:'Certificado de promoción del año anterior'},{k:'foto',n:'Fotografía tamaño carné'},{k:'domicilio',n:'Planilla de luz o croquis del domicilio'}];
+const DST={validado:['Validado','ok'],revision:['En revisión','pri'],faltante:['Falta','bad'],observado:['Observado','warn']};
+const TIPOS={cert_mat:'Certificado de matrícula',cert_est:'Certificado de promoción',retiro:'Retiro o pase',correccion:'Corrección de datos',confirmacion:'Confirmación de matrícula '+AN};
+const RST={enviada:['Enviada','pri'],revision:['En revisión','pri'],autorizar:['Por autorizar','warn'],aprobada:['Aprobada','ok'],rechazada:['Devuelta','bad']};
+const EST={confirmada:['Confirmada','ok'],pendiente:['Pendiente','warn'],retirada:['Retirada','bad']};
+const SECT=['Centro parroquial','Sector La Loma','Sector El Estero','Vía principal','Sector Las Palmas','Sector San José','Sector El Recreo','Zona rural norte'];
+const TRANS=['A pie','Bicicleta','Moto','Bus o ranchera','Transporte escolar'];
+const PAR=['Madre','Padre','Abuela','Abuelo','Tía','Tío','Hermana mayor','Hermano mayor','Otro'];
+const chk=d=>{const co=[2,1,2,1,2,1,2,1,2];let s=0;for(let i=0;i<9;i++){let p=d[i]*co[i];if(p>9)p-=9;s+=p}return (10-s%10)%10};
+const validCed=c=>{if(!/^\d{10}$/.test(c))return false;const pr=+c.slice(0,2);if(!((pr>=1&&pr<=24)||pr===30))return false;if(+c[2]>5)return false;const d=[...c].map(Number);return chk(d)===d[9]};
+const mask=c=>c?c.slice(0,2)+'••••••'+c.slice(8):'';
+const fmt=s=>{if(!s)return '—';const d=new Date(s.length===10?s+'T12:00:00':s);return d.toLocaleDateString('es-EC',{day:'numeric',month:'short',year:'numeric'})};
+const nowIso=()=>new Date().toISOString();
+const todayIso=()=>nowIso().slice(0,10);
+const chip=(m,k)=>{const v=m[k]||[k,''];return `<span class="chip ${v[1]}">${esc(v[0])}</span>`};
+
+function seed(){
+  let s=20261201;const r=()=>(s=s*16807%2147483647)/2147483647;const pick=a=>a[Math.floor(r()*a.length)];
+  const NM=['Mateo','Santiago','Joel','Dylan','Kevin','Jostin','Anthony','Isaac','Bryan','Jair','Elkin','Josué','Leonel','Andrés','Matías','Jeremy','Derek','Iker','Gael','Thiago'];
+  const NF=['Valentina','Camila','Danna','Keyla','Nayeli','Melany','Dayanna','Allison','Génesis','Sofía','Emily','Britany','Ashley','Mía','Antonella','Scarlet','Jamileth','Arleth','Romina','Ariana'];
+  const AP=['Cedeño','Zambrano','Mendoza','Quiñónez','Vera','Bravo','Alcívar','Moreira','Intriago','Loor','Macías','Ponce','Cevallos','Montesdeoca','Chávez','Mero','Vélez','García','Párraga','Arteaga','Solórzano','Anchundia','Reyes','Valencia','Caicedo'];
+  const RF=['Mariela','Rosa','Carmen','Gladys','Narcisa','Jessica','Patricia','Maritza','Yolanda','Lorena'],RM=['Jorge','Luis','Wilmer','Darwin','Ramón','Fabián','Holger','Byron','Segundo','Galo'];
+  const ced=()=>{const d=[1,3,Math.floor(r()*6)];while(d.length<9)d.push(Math.floor(r()*10));return d.join('')+chk(d)};
+  const cel=()=>'09'+String(Math.floor(r()*1e8)).padStart(8,'0');
+  const day=(a,b)=>{const t=new Date(a).getTime()+r()*(new Date(b)-new Date(a));return new Date(t).toISOString().slice(0,10)};
+  const students=[];let n=0;
+  const AGE={INI1A:3,INI2A:4,'1A':5,'2A':6,'3A':7,'4A':8,'5A':9,'6A':10,'7A':11,'8A':12,'9A':13,'10A':14,'1BA':15,'2BA':16,'3BA':17,'1BN':18,'2BN':19,'3BN':20};
+  const mk=(curso,o={})=>{
+    const sx=r()<.5?'M':'F',a1=pick(AP),a2=pick(AP),u=r();
+    const estado=u<.62?'confirmada':u<.975?'pendiente':'retirada';
+    const docs={};for(const d of DOCS){const v=r();docs[d.k]=estado==='confirmada'?(v<.93?'validado':'revision'):(v<.45?'validado':v<.7?'revision':'faltante')}
+    const ficha=estado==='confirmada'?100:Math.round(35+r()*60);
+    const madre=r()<.72;
+    const st={id:'E-'+String(++n).padStart(4,'0'),nombres:sx==='M'?pick(NM)+' '+pick(NM):pick(NF)+' '+pick(NF),apellidos:a1+' '+a2,sexo:sx,ced:ced(),
+      nac:(2026-AGE[curso]-1)+'-'+String(1+Math.floor(r()*12)).padStart(2,'0')+'-'+String(1+Math.floor(r()*28)).padStart(2,'0'),curso,estado,ficha,docs,
+      rep:{nombre:madre?pick(RF)+' '+a2+' '+pick(AP):pick(RM)+' '+a1+' '+pick(AP),ced:ced(),par:madre?'Madre':'Padre',cel:cel(),correo:''},
+      emer:ficha>70?{nombre:pick(RF)+' '+pick(AP),cel:cel(),par:pick(['Abuela','Tía','Tío','Abuelo'])}:{nombre:'',cel:'',par:''},
+      dir:ficha>50?'Calle '+(1+Math.floor(r()*20))+' y transversal '+(1+Math.floor(r()*9)):'',sector:pick(SECT),trans:pick(TRANS),salud:'',consent:estado==='confirmada',
+      act:day('2026-09-15','2026-11-30'),retiro:null};
+    if(estado==='retirada')st.retiro={motivo:pick(['Cambio de domicilio','Traslado a otra institución','Situación económica']),fecha:day('2026-06-01','2026-11-20')};
+    return Object.assign(st,o);
+  };
+  const fam={nombre:'Mariela Vera Cedeño',ced:'1309825477',par:'Madre',cel:'0987654321',correo:''};
+  students.push(mk('5A',{nombres:'Thiago Andrés',apellidos:'Quiñónez Vera',sexo:'M',estado:'pendiente',ficha:60,docs:{promocion:'faltante',foto:'validado',domicilio:'revision'},rep:{...fam},emer:{nombre:'',cel:'',par:''},dir:'Calle 4 y transversal 2',sector:'Sector La Loma',trans:'A pie',consent:false}));
+  students.push(mk('9A',{nombres:'Ariana Nayeli',apellidos:'Quiñónez Vera',sexo:'F',estado:'confirmada',ficha:100,docs:{promocion:'validado',foto:'validado',domicilio:'validado'},rep:{...fam},emer:{nombre:'Rosa Cedeño Mero',cel:'0991234567',par:'Abuela'},dir:'Calle 4 y transversal 2',sector:'Sector La Loma',trans:'A pie',consent:true}));
+  for(const c of COURSES){const cnt=Math.floor(c.cap*.74+r()*c.cap*.2)-(c.id==='5A'||c.id==='9A'?1:0);for(let i=0;i<cnt;i++)students.push(mk(c.id))}
+  for(const s2 of students)if(!validCed(s2.rep.ced))s2.rep.ced=ced();
+  const reqs=[];let q=0;
+  const addR=(tipo,sid,estado,fecha,extra={})=>reqs.push({id:'S-'+String(++q).padStart(4,'0'),tipo,sid,estado,fecha,...extra});
+  const pend=students.filter(x=>x.estado==='pendiente'&&x.id!=='E-0001');
+  addR('cert_mat','E-0002','aprobada','2026-11-10',{code:'CV-2026-A7Q4-2M9X'});
+  addR('cert_mat',pend[3].id,'enviada','2026-11-29');
+  addR('confirmacion',pend[5].id,'enviada','2026-11-30');
+  addR('confirmacion',pend[8].id,'revision','2026-11-28');
+  addR('retiro',pend[11].id,'enviada','2026-11-27',{motivo:'Cambio de domicilio',destino:'Unidad educativa en Santo Domingo',fechaR:'2026-12-05',det:'La familia se muda por trabajo.'});
+  addR('retiro',pend[14].id,'autorizar','2026-11-24',{motivo:'Traslado a otra institución',destino:'Unidad educativa en Jama',fechaR:'2026-12-01',det:'Más cerca del nuevo domicilio.'});
+  addR('correccion',pend[17].id,'enviada','2026-11-30',{det:'El segundo nombre está mal escrito en la nómina.'});
+  addR('cert_est',pend[20].id,'revision','2026-11-26');
+  addR('confirmacion',pend[23].id,'enviada','2026-12-01');
+  addR('cert_mat',students[40].id,'aprobada','2026-11-18',{code:'CV-2026-3HWD-8KPL'});
+  const certs=[{code:'CV-2026-A7Q4-2M9X',sid:'E-0002',tipo:'Certificado de matrícula',fecha:'2026-11-10'},{code:'CV-2026-3HWD-8KPL',sid:students[40].id,tipo:'Certificado de matrícula',fecha:'2026-11-18'}];
+  const log=[
+    {t:'2026-12-01T08:12:00',who:'Familia',sid:pend[23].id,txt:'Envió la confirmación de matrícula '+AN},
+    {t:'2026-11-30T16:40:00',who:'Familia',sid:pend[17].id,txt:'Solicitó corrección de datos'},
+    {t:'2026-11-30T10:05:00',who:'Secretaría',sid:students[60].id,txt:'Validó el certificado de promoción'},
+    {t:'2026-11-29T11:22:00',who:'Familia',sid:pend[3].id,txt:'Solicitó certificado de matrícula'},
+    {t:'2026-11-28T09:47:00',who:'Secretaría',sid:pend[8].id,txt:'Abrió revisión de la confirmación de matrícula'},
+    {t:'2026-11-24T14:10:00',who:'Secretaría',sid:pend[14].id,txt:'Validó el retiro y lo envió a Rectorado'}];
+  return {students,reqs,certs,log,seq:{r:q,e:n},inst:{...INST0}};
+}
+
+let S;const ui={page:1,q:'',fc:'',fe:'',fd:'',child:'E-0001',rtab:'pend',xtab:'datos',xid:null,csv:'',csvN:0,ec:'',et:'nomina'};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const load=()=>{try{const v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}};
+const st=id=>S.students.find(x=>x.id===id);
+const nm=x=>x?x.nombres+' '+x.apellidos:'—';
+const docPct=x=>Math.round(DOCS.filter(d=>x.docs[d.k]==='validado').length/DOCS.length*100);
+const exp=x=>Math.round(x.ficha*.5+docPct(x)*.5);
+const addLog=(who,sid,txt)=>{S.log.unshift({t:nowIso(),who,sid,txt});if(S.log.length>200)S.log.length=200};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2600)};
+const genCode=()=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const p=()=>Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join('');return 'CV-'+new Date().getFullYear()+'-'+p()+'-'+p()};
+const active=()=>S.students.filter(x=>x.estado!=='retirada');
+const pendReq=()=>S.reqs.filter(r=>r.estado==='enviada'||r.estado==='revision');
+
+
+/* ---------- Institución (marca blanca) ---------- */
+const LOGO12='data:image/jpeg;base64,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';
+const INST0={nombre:'Unidad Educativa 12 de Octubre',corto:'U. E. 12 de Octubre',lugar:'Parroquia Atahualpa, cantón Pedernales, Manabí',amie:'13H04027',color:'#6b1724',logo:LOGO12};
+const INST_DEMO={nombre:'Unidad Educativa Ejemplo',corto:'U. E. Ejemplo',lugar:'Parroquia Cojimíes, cantón Pedernales, Manabí',amie:'13H00000',color:'#0e5a78',logo:null};
+const initials=n=>{const stop=/^(u\.?|e\.?|unidad|educativa|escuela|colegio|fiscal|mixta|de|del|la|las|los|el)$/i;const t=String(n).split(/\s+/).filter(w=>w&&!stop.test(w));if(!t.length)return 'UE';return /^\d+$/.test(t[0])?t[0].slice(0,3):(t[0][0]+(t[1]?t[1][0]:'')).toUpperCase()};
+const shield=(size,color,txt)=>`<svg width="${size}" height="${size}" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 5v11c0 9-6 15-14 18C12 34 6 28 6 19V8z" fill="${esc(color)}"/><text x="20" y="24" text-anchor="middle" font-size="${txt.length>2?9:11}" font-weight="800" fill="#fff" font-family="Figtree,sans-serif">${esc(txt)}</text></svg>`;
+const logoHTML=size=>S.inst.logo?`<img class="logo" src="${esc(S.inst.logo)}" alt="Logo de ${esc(S.inst.nombre)}" style="width:${size}px;height:${size}px;object-fit:contain;background:#fff;border-radius:8px">`:shield(size,S.inst.color,initials(S.inst.corto||S.inst.nombre));
+function ensureLogo(){if(S.inst&&!S.inst.logo&&!S.inst.logoOff&&S.inst.amie===INST0.amie)S.inst.logo=LOGO12}
+function applyTheme(){const c=/^#[0-9a-f]{6}$/i.test(S.inst.color)?S.inst.color:INST0.color;const r=document.documentElement.style;r.setProperty('--side',`light-dark(${c}, color-mix(in srgb, ${c} 55%, black))`);r.setProperty('--pri',`light-dark(${c}, color-mix(in srgb, ${c} 40%, white))`)}
+function renderBrand(){$('#brand').innerHTML=`${logoHTML(44)}<span><b>${esc(S.inst.corto)}</b><small>Gestión escolar · ${esc(S.inst.lugar.split(',').slice(0,2).join(',').replace('Parroquia ','').replace(' cantón',''))}</small></span>`;$('#note').textContent=`Prototipo de propuesta para la ${S.inst.nombre}. Estudiantes, familias y cifras de matrícula son ficticios; lo que hagas aquí se guarda solo en este navegador.`;document.title='Gestión escolar · '+S.inst.corto}
+function sInst(){const i=S.inst;
+  return `<div class="head"><div><h1>Institución</h1><p class="mute">El sistema no tiene marca propia: cada colegio pone su nombre, su logo y sus colores. Así se adapta a cualquier institución.</p></div></div>
+  <div class="cols"><form id="fInst" class="card"><div class="field"><label for="c_nom">Nombre oficial</label><input id="c_nom" value="${esc(i.nombre)}"></div>
+  <div class="grid2"><div class="field"><label for="c_corto">Nombre corto</label><input id="c_corto" value="${esc(i.corto)}"></div><div class="field"><label for="c_amie">Código AMIE</label><input id="c_amie" value="${esc(i.amie)}" maxlength="8"></div></div>
+  <div class="field"><label for="c_lugar">Ubicación</label><input id="c_lugar" value="${esc(i.lugar)}"></div>
+  <div class="field"><span class="lbl">Color institucional</span><div class="swatch"><input type="color" id="c_color" value="${esc(i.color)}" aria-label="Color institucional"><span class="sm mute">Se usa en menús, botones y certificados.</span></div></div>
+  <div class="field"><span class="lbl">Logo</span><div class="logo-prev">${logoHTML(72)}<div style="display:grid;gap:8px"><label class="btn s ghost" style="display:inline-flex;align-items:center;position:relative;justify-self:start">${i.logo?'Cambiar logo':'Subir logo'}<input type="file" id="c_logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" style="position:absolute;width:1px;height:1px;opacity:0"></label>${i.logo?'<button type="button" class="btn s bad" data-act="logo-del">Quitar logo</button>':'<span class="sm mute">PNG o JPG; sin logo se muestra un escudo con las iniciales.</span>'}</div></div></div>
+  <button class="btn">Guardar cambios</button></form>
+  <div class="card"><h2>Una base, muchas instituciones</h2><p class="sm">Cada colegio tiene su propio espacio, aislado por código AMIE, con su oferta, jornadas, cupos, documentos exigidos y personal. La configuración toma minutos y no cambia el código.</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost" data-act="inst-demo">Probar con otra institución</button><button type="button" class="btn ghost" data-act="inst-reset">Volver a la configuración original</button></div>
+  <p class="sm mute">La institución de ejemplo es ficticia; sirve para mostrar cómo cambia todo el sistema con otra configuración.</p></div></div>`;
+}
+
+/* ---------- Secretaría ---------- */
+const SNAV=[['panel','Panel'],['estudiantes','Estudiantes'],['solicitudes','Solicitudes'],['matricula','Matrícula'],['exportar','Exportar'],['institucion','Institución']];
+function secretaria(sub){
+  sub=sub||'panel';
+  const nav=SNAV.map(([k,t])=>`<a href="#secretaria-${k}" class="${k===sub?'on':''}">${t}${k==='solicitudes'?`<span class="badge">${pendReq().length}</span>`:''}</a>`).join('');
+  const body={panel:sPanel,estudiantes:sEst,solicitudes:sSol,matricula:sMat,exportar:sExp,institucion:sInst}[sub]||sPanel;
+  return `<div class="shell"><aside class="side"><nav style="display:contents">${nav}</nav><div class="side-foot">Año lectivo ${AL}<br>Proceso abierto: legalización de matrícula ${AN}</div></aside><section class="main">${body()}</section></div>`;
+}
+function kpiRow(){
+  const a=active(),conf=a.filter(x=>x.estado==='confirmada').length,inc=a.filter(x=>exp(x)<100).length;
+  return `<div class="kpis"><div class="kpi"><b>${a.length}</b><span>estudiantes activos</span></div>
+  <div class="kpi"><b>${Math.round(conf/a.length*100)} %</b><span>matrícula ${AN} confirmada (${conf})</span></div>
+  <div class="kpi alert"><b>${pendReq().length}</b><span>solicitudes por atender</span></div>
+  <div class="kpi"><b>${inc}</b><span>expedientes incompletos</span></div></div>`;
+}
+function reqItem(r,mode){
+  const x=st(r.sid),c=x?CM[x.curso]:null;
+  let acts='';
+  if(mode==='sec'&&(r.estado==='enviada'||r.estado==='revision')){
+    acts=r.tipo==='retiro'?`<button class="btn s" data-act="req-fwd" data-id="${r.id}">Validar y enviar a Rectorado</button>`:`<button class="btn s ok" data-act="req-ok" data-id="${r.id}">Aprobar</button>`;
+    acts+=`<button class="btn s bad" data-act="req-no" data-id="${r.id}">Devolver</button>`;
+  }
+  if(mode==='rec'&&r.estado==='autorizar')acts=`<button class="btn s ok" data-act="req-auth" data-id="${r.id}">Autorizar</button><button class="btn s bad" data-act="req-back" data-id="${r.id}">Devolver</button>`;
+  if(r.code)acts+=`<button class="btn s ghost" data-act="cert-view" data-code="${esc(r.code)}">Ver certificado</button>`;
+  const det=[r.motivo&&('Motivo: '+r.motivo),r.destino&&('Destino: '+r.destino),r.fechaR&&('Fecha prevista: '+fmt(r.fechaR)),r.det,r.obs&&('Observación: '+r.obs)].filter(Boolean).map(esc).join(' · ');
+  return `<div class="item"><div style="flex:1 1 260px"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><b>${esc(TIPOS[r.tipo])}</b>${chip(RST,r.estado)}</div>
+  <div class="sm"><a href="#" data-act="open" data-id="${esc(r.sid)}">${esc(nm(x))}</a> <span class="mute">· ${esc(c?c.nombre:'')} · ${fmt(r.fecha)} · ${esc(r.id)}</span></div>${det?`<div class="sm mute">${det}</div>`:''}</div><div class="acts">${acts}</div></div>`;
+}
+function sPanel(){
+  const p=pendReq().sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,5);
+  const lg=S.log.slice(0,8).map(l=>{const x=st(l.sid);return `<div class="item"><div><b>${esc(l.who)}</b> <span class="mute">·</span> ${esc(l.txt)}${x?` <span class="mute">— ${esc(nm(x))}</span>`:''}</div><span class="sm mute" style="white-space:nowrap">${fmt(l.t)}</span></div>`}).join('');
+  return `<div class="head"><div><h1>Secretaría</h1><p class="mute">Hoy, ${fmt(todayIso())}. Lo urgente primero.</p></div><a class="btn" href="#secretaria-estudiantes">Buscar estudiante</a></div>
+  ${kpiRow()}
+  <div class="cols"><div class="card"><div class="head"><h2>Bandeja de solicitudes</h2><a href="#secretaria-solicitudes" class="sm">Ver todas</a></div><div class="list">${p.map(r=>reqItem(r,'sec')).join('')||'<p class="empty">No hay solicitudes pendientes.</p>'}</div></div>
+  <div class="card"><h2>Actividad reciente</h2><div class="list">${lg}</div></div></div>`;
+}
+function filtered(){
+  const q=ui.q.trim().toLowerCase();
+  return S.students.filter(x=>(!q||nm(x).toLowerCase().includes(q)||x.ced.includes(q)||x.id.toLowerCase().includes(q))&&(!ui.fc||x.curso===ui.fc)&&(!ui.fe||x.estado===ui.fe)&&(!ui.fd||(ui.fd==='inc'?exp(x)<100:exp(x)===100)))
+   .sort((a,b)=>CM[a.curso].ord-CM[b.curso].ord||a.apellidos.localeCompare(b.apellidos));
+}
+function sEst(){
+  const f=filtered(),per=20,pages=Math.max(1,Math.ceil(f.length/per));ui.page=Math.min(ui.page,pages);
+  const rows=f.slice((ui.page-1)*per,ui.page*per).map(x=>`<tr class="row" data-act="open" data-id="${x.id}" tabindex="0"><td><b>${esc(x.apellidos)}, ${esc(x.nombres)}</b><div class="sm mute">${mask(x.ced)} · ${x.id}</div></td><td>${esc(CM[x.curso].nombre)}</td><td>${chip(EST,x.estado)}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="meter"><i style="width:${exp(x)}%"></i></div><span class="sm" style="white-space:nowrap">${exp(x)} %</span></div></td><td class="n">${fmt(x.act)}</td></tr>`).join('');
+  return `<div class="head"><div><h1>Estudiantes</h1><p class="mute">${f.length} de ${S.students.length} registros. Toca una fila para abrir el expediente.</p></div></div>
+  <div class="card"><div class="filters">
+   <div class="field"><label for="fq">Buscar por nombre, cédula o código</label><input id="fq" value="${esc(ui.q)}" placeholder="Ej.: Quiñónez o 1309…"></div>
+   <div class="field"><label for="fc">Curso</label><select id="fc"><option value="">Todos</option>${COURSES.map(c=>`<option value="${c.id}" ${ui.fc===c.id?'selected':''}>${c.nombre}</option>`).join('')}</select></div>
+   <div class="field"><label for="fe">Matrícula ${AN}</label><select id="fe"><option value="">Todas</option>${Object.entries(EST).map(([k,v])=>`<option value="${k}" ${ui.fe===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
+   <div class="field"><label for="fd">Expediente</label><select id="fd"><option value="">Todos</option><option value="inc" ${ui.fd==='inc'?'selected':''}>Incompletos</option><option value="ok" ${ui.fd==='ok'?'selected':''}>Completos</option></select></div></div>
+  <div class="scroll"><table class="tbl stack"><thead><tr><th>Estudiante</th><th>Curso</th><th>Matrícula ${AN}</th><th>Expediente</th><th class="n">Actualizado</th></tr></thead><tbody>${rows||'<tr><td colspan="5" class="empty">Sin resultados con esos filtros.</td></tr>'}</tbody></table></div>
+  <div class="pager"><span class="sm mute">Página ${ui.page} de ${pages}</span><button class="btn s ghost" data-act="page" data-n="${ui.page-1}" ${ui.page<=1?'disabled':''}>Anterior</button><button class="btn s ghost" data-act="page" data-n="${ui.page+1}" ${ui.page>=pages?'disabled':''}>Siguiente</button></div></div>`;
+}
+function sSol(){
+  const T=[['pend','Por atender',r=>r.estado==='enviada'||r.estado==='revision'],['aut','En Rectorado',r=>r.estado==='autorizar'],['done','Resueltas',r=>r.estado==='aprobada'||r.estado==='rechazada']];
+  const cur=T.find(t=>t[0]===ui.rtab)||T[0];
+  const list=S.reqs.filter(cur[2]).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  return `<div class="head"><div><h1>Solicitudes</h1><p class="mute">Certificados, confirmaciones, correcciones y retiros que llegan desde el portal de familias o la ventanilla.</p></div></div>
+  <div class="card"><div class="tabs" role="tablist">${T.map(t=>`<button role="tab" data-act="rtab" data-t="${t[0]}" class="${t===cur?'on':''}">${t[1]} (${S.reqs.filter(t[2]).length})</button>`).join('')}</div>
+  <div class="list">${list.map(r=>reqItem(r,'sec')).join('')||'<p class="empty">Nada en esta bandeja.</p>'}</div>
+  <p class="sm mute">Los retiros y pases los valida Secretaría y los autoriza el Rectorado, como dispone el Reglamento a la LOEI (art. 44, num. 6).</p></div>`;
+}
+function sMat(){
+  const rows=COURSES.map(c=>{const xs=S.students.filter(x=>x.curso===c.id),cf=xs.filter(x=>x.estado==='confirmada').length,pd=xs.filter(x=>x.estado==='pendiente').length,lib=Math.max(0,c.cap-cf-pd);
+    return `<div class="brow"><span><b>${c.nombre}</b></span><div class="bar" title="${cf} confirmadas, ${pd} pendientes, ${lib} cupos libres"><i style="width:${cf/c.cap*100}%;background:var(--ok)"></i><i style="width:${pd/c.cap*100}%;background:var(--warn)"></i></div><span class="sm" style="white-space:nowrap">${cf} + ${pd} de ${c.cap}</span></div>`}).join('');
+  const a=active(),cf=a.filter(x=>x.estado==='confirmada').length,cap=COURSES.reduce((t,c)=>t+c.cap,0);
+  return `<div class="head"><div><h1>Matrícula ${AN}</h1><p class="mute">${cf} confirmadas y ${a.length-cf} pendientes, para ${cap} cupos en ${COURSES.length} paralelos.</p></div></div>
+  <div class="card"><div class="legend"><span><i style="background:var(--ok)"></i>Confirmada</span><span><i style="background:var(--warn)"></i>Pendiente</span><span><i style="background:var(--panel);border:1px solid var(--line)"></i>Cupo libre</span></div><div class="bars">${rows}</div>
+  <p class="sm mute">El sistema no reemplaza a Educar Ecuador: organiza la legalización en la institución y prepara la nómina para conciliarla con la plataforma oficial.</p></div>`;
+}
+function sExp(){
+  return `<div class="head"><div><h1>Exportar</h1><p class="mute">Genera listados para conciliar con Educar Ecuador o para el trabajo diario. Exporta solo lo necesario.</p></div></div>
+  <div class="card"><div class="filters"><div class="field"><label for="ec">Curso</label><select id="ec"><option value="">Toda la institución</option>${COURSES.map(c=>`<option value="${c.id}" ${ui.ec===c.id?'selected':''}>${c.nombre}</option>`).join('')}</select></div>
+  <div class="field"><label for="et">Listado</label><select id="et"><option value="nomina" ${ui.et==='nomina'?'selected':''}>Nómina de matrícula (CSV)</option><option value="contactos" ${ui.et==='contactos'?'selected':''}>Contactos de emergencia (CSV)</option><option value="incompletos" ${ui.et==='incompletos'?'selected':''}>Expedientes incompletos (CSV)</option></select></div>
+  <button class="btn" data-act="csv">Generar</button></div>
+  ${ui.csv?`<div class="head"><p><b>${ui.csvN} filas</b> <span class="mute">listas para pegar en una hoja de cálculo.</span></p><button class="btn ghost s" data-act="copy">Copiar</button></div><textarea id="csvOut" readonly rows="12" style="font-size:13px;font-family:ui-monospace,Menlo,monospace">${esc(ui.csv)}</textarea>`:'<p class="empty">Elige el curso y el listado, luego pulsa Generar.</p>'}
+  <p class="sm mute">Las columnas de la nómina se ajustarán a la plantilla vigente de Educar Ecuador durante la implementación.</p></div>`;
+}
+function makeCsv(){
+  const xs=S.students.filter(x=>!ui.ec||x.curso===ui.ec).sort((a,b)=>CM[a.curso].ord-CM[b.curso].ord||a.apellidos.localeCompare(b.apellidos));
+  const q=v=>/[",;\n]/.test(String(v))?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+  let H,R;
+  if(ui.et==='contactos'){H=['apellidos','nombres','curso','representante','celular_representante','contacto_emergencia','celular_emergencia'];R=xs.filter(x=>x.estado!=='retirada').map(x=>[x.apellidos,x.nombres,CM[x.curso].nombre,x.rep.nombre,x.rep.cel,x.emer.nombre||'SIN REGISTRAR',x.emer.cel])}
+  else if(ui.et==='incompletos'){H=['apellidos','nombres','curso','documentos_pendientes','ficha_pct','celular_representante'];R=xs.filter(x=>x.estado!=='retirada'&&exp(x)<100).map(x=>[x.apellidos,x.nombres,CM[x.curso].nombre,DOCS.filter(d=>x.docs[d.k]!=='validado').map(d=>d.n).join(' | ')||'ninguno',x.ficha,x.rep.cel])}
+  else{H=['codigo','cedula','apellidos','nombres','fecha_nacimiento','grado','paralelo','estado_matricula_'+AN.replace('–','_'),'representante','cedula_representante','celular'];R=xs.map(x=>[x.id,x.ced,x.apellidos,x.nombres,x.nac,CM[x.curso].grado,CM[x.curso].par,EST[x.estado][0],x.rep.nombre,x.rep.ced,x.rep.cel])}
+  ui.csvN=R.length;ui.csv=[H,...R].map(r=>r.map(q).join(',')).join('\n');
+  addLog('Secretaría',null,'Exportó '+R.length+' filas ('+ui.et+')');save();
+}
+
+/* ---------- Expediente ---------- */
+function expediente(id){
+  const x=st(id);if(!x)return;ui.xid=id;const c=CM[x.curso];
+  const T=[['datos','Datos'],['docs','Documentos'],['tram','Trámites'],['hist','Historial']];
+  let b='';
+  if(ui.xtab==='datos'){const d=[['Cédula',x.ced],['Fecha de nacimiento',fmt(x.nac)],['Curso',c.nombre+' · '+c.nivel],['Dirección',x.dir||'Sin registrar'],['Sector',x.sector],['Transporte',x.trans],['Representante',x.rep.nombre+' ('+x.rep.par+')'],['Cédula del representante',x.rep.ced],['Celular',x.rep.cel],['Contacto de emergencia',x.emer.nombre?x.emer.nombre+' · '+x.emer.cel:'Sin registrar'],['Consentimiento de datos',x.consent?'Otorgado':'Pendiente'],['Ficha actualizada',x.ficha+' % · '+fmt(x.act)]];
+    b=`<dl class="dl">${d.map(([k,v])=>`<div><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>${x.salud?`<p class="sm"><b>Nota para emergencias (visible solo para DECE y autoridades):</b> ${esc(x.salud)}</p>`:''}${x.retiro?`<div class="status bad"><b>Retirada el ${fmt(x.retiro.fecha)}</b><span class="sm">${esc(x.retiro.motivo)}</span></div>`:''}`}
+  if(ui.xtab==='docs')b=`<div class="list">${DOCS.map(d=>{const v=x.docs[d.k];return `<div class="item"><div><b>${d.n}</b><div>${chip(DST,v)}</div></div><div class="acts">${v==='revision'||v==='observado'?`<button class="btn s ok" data-act="doc-ok" data-id="${x.id}" data-k="${d.k}">Validar</button>`:''}${v==='revision'?`<button class="btn s bad" data-act="doc-obs" data-id="${x.id}" data-k="${d.k}">Observar</button>`:''}</div></div>`}).join('')}</div><p class="sm mute">La cédula no se pide en copia: se verifica con el número.</p>`;
+  if(ui.xtab==='tram'){const rs=S.reqs.filter(r=>r.sid===x.id);b=`<div class="list">${rs.map(r=>reqItem(r,'sec')).join('')||'<p class="empty">Sin trámites registrados.</p>'}</div>`}
+  if(ui.xtab==='hist'){const ls=S.log.filter(l=>l.sid===x.id);b=`<div class="list">${ls.map(l=>`<div class="item"><span><b>${esc(l.who)}</b> · ${esc(l.txt)}</span><span class="sm mute">${fmt(l.t)}</span></div>`).join('')||'<p class="empty">Sin movimientos en este periodo.</p>'}</div><p class="sm mute">Cada cambio queda registrado con quién lo hizo y cuándo.</p>`}
+  const acts=x.estado==='retirada'?'':`${x.estado==='pendiente'?`<button class="btn" data-act="ventanilla" data-id="${x.id}">Confirmar en ventanilla</button>`:''}<button class="btn ghost" data-act="cert" data-id="${x.id}">Emitir certificado de matrícula</button>`;
+  $('#dlgBody').innerHTML=`<div class="dlg-h"><div><h2>${esc(nm(x))}</h2><p class="mute">${esc(c.nombre)} · ${x.id} · ${chip(EST,x.estado)} · expediente ${exp(x)} %</p></div><button class="btn ghost s" data-act="close">Cerrar</button></div>
+  <div class="tabs" role="tablist">${T.map(t=>`<button role="tab" data-act="xtab" data-t="${t[0]}" class="${ui.xtab===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>${b}<div style="display:flex;gap:8px;flex-wrap:wrap">${acts}</div>`;
+  const d=$('#dlg');if(!d.open)d.showModal();
+}
+function qr(code){let h=0;for(const ch of code)h=(h*31+ch.charCodeAt(0))>>>0;let s=h||7;const r=()=>(s=s*16807%2147483647)/2147483647;const N=21;let p='';
+  const fin=(x,y)=>p+=`<rect x="${x}" y="${y}" width="7" height="7" fill="#151826"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3" fill="#151826"/>`;
+  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const f=(x<8&&y<8)||(x>12&&y<8)||(x<8&&y>12);if(!f&&r()<.48)p+=`<rect x="${x}" y="${y}" width="1" height="1" fill="#151826"/>`}
+  fin(0,0);fin(14,0);fin(0,14);return `<svg class="qr" viewBox="-1 -1 23 23" aria-hidden="true"><rect x="-1" y="-1" width="23" height="23" fill="#fff"/>${p}</svg>`}
+function certView(code){
+  const ce=S.certs.find(c=>c.code===code);if(!ce)return;const x=st(ce.sid),c=CM[x.curso];
+  $('#dlgBody').innerHTML=`<div class="dlg-h"><h2>Certificado emitido</h2><button class="btn ghost s" data-act="close">Cerrar</button></div>
+  <div class="paper"><div class="hd" style="border-color:${esc(S.inst.color)}">${logoHTML(48)}<div><b>${esc(S.inst.nombre)}</b><div style="font-size:13px;color:#4b5168">${esc(S.inst.lugar)} · AMIE ${esc(S.inst.amie)}</div></div></div>
+  <p style="margin:0;text-align:center;font-size:13px;font-weight:700;color:#c3301d;border:1px dashed #c3301d;border-radius:6px;padding:4px">DOCUMENTO DE DEMOSTRACIÓN · SIN VALIDEZ OFICIAL</p>
+  <h3>CERTIFICADO DE MATRÍCULA</h3>
+  <p>La Secretaría de la institución certifica que <b>${esc(nm(x))}</b>, con cédula de identidad <b>${esc(x.ced)}</b>, se encuentra matriculad${x.sexo==='F'?'a':'o'} en <b>${esc(c.grado)}, paralelo ${esc(c.par)}</b>, jornada ${esc(c.jor.toLowerCase())}, durante el año lectivo ${AL}.</p>
+  <p>Se emite a petición de la parte interesada, para los fines que estime convenientes.</p>
+  <p style="text-align:right;font-size:14px">${esc(S.inst.lugar.split(',')[0].replace(/^Parroquia /,''))}, ${fmt(ce.fecha)}</p>
+  <div class="sig"><div>Rector/a</div><div>Secretario/a</div></div>
+  <div class="ver">${qr(ce.code)}<div>Código de verificación <span class="code" style="color:#151826">${esc(ce.code)}</span><br>Cualquier persona puede comprobar este documento en “Verificar documento”. Código QR ilustrativo.</div></div></div>`;
+  const d=$('#dlg');if(!d.open)d.showModal();
+}
+function verifyView(res){
+  $('#dlgBody').innerHTML=`<div class="dlg-h"><div><h2>Verificar un documento</h2><p class="mute">Escribe el código impreso en el certificado. Prueba con CV-2026-A7Q4-2M9X.</p></div><button class="btn ghost s" data-act="close">Cerrar</button></div>
+  <form id="fVer" class="filters"><div class="field"><label for="vcode">Código de verificación</label><input id="vcode" autocomplete="off" placeholder="CV-2026-XXXX-XXXX" value="${esc(res?res.code:'')}"></div><button class="btn">Verificar</button></form>${res?res.html:''}`;
+  const d=$('#dlg');if(!d.open)d.showModal();setTimeout(()=>$('#vcode')?.focus(),30);
+}
+
+/* ---------- Familia ---------- */
+const FT=[['inicio','Inicio','M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z'],['datos','Mis datos','M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm-7 9a7 7 0 0 1 14 0'],['documentos','Documentos','M7 3h7l5 5v13H7zM14 3v5h5'],['tramites','Trámites','M4 6h16M4 12h16M4 18h10']];
+function familia(sub){
+  sub=sub||'inicio';const kids=S.students.filter(x=>x.rep.ced==='1309825477');if(!kids.find(k=>k.id===ui.child))ui.child=kids[0]?.id;const x=st(ui.child);
+  const body={inicio:fInicio,datos:fDatos,documentos:fDocs,tramites:fTram}[sub]||fInicio;
+  return `<div class="fam"><div class="phone"><div class="ph-top"><div><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">${logoHTML(36)}<small>Portal de familias · ${esc(S.inst.corto)}</small></div><h2 style="color:#fff">Hola, Mariela</h2></div><div class="kids" role="group" aria-label="Elegir estudiante">${kids.map(k=>`<button data-act="child" data-id="${k.id}" class="${k.id===ui.child?'on':''}">${esc(k.nombres.split(' ')[0])} · ${esc(CM[k.curso].grado)}</button>`).join('')}</div></div>
+  <div class="ph-body">${body(x)}</div><nav class="ptabs" aria-label="Secciones">${FT.map(([k,t,d])=>`<a href="#familia-${k}" class="${k===sub?'on':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>${t}</a>`).join('')}</nav></div>
+  <aside class="fam-aside"><h1>Así lo vive la familia</h1><p class="mute">Desde el celular y con datos móviles, el representante actualiza la ficha, sube documentos y sigue sus trámites sin hacer fila.</p>
+  <div class="card"><h3>Pensado para zonas rurales</h3><ul class="sm"><li>Pantallas livianas que funcionan en cualquier teléfono con navegador.</li><li>Valida la cédula al escribirla y evita errores de digitación en la nómina.</li><li>No pide copias de cédula: la institución la verifica con el número.</li><li>Consentimiento informado conforme a la Ley Orgánica de Protección de Datos Personales.</li><li>¿Sin internet en casa? Secretaría registra lo mismo en ventanilla, en el mismo sistema.</li></ul></div>
+  <p class="sm mute">Prueba: en Mis datos completa el contacto de emergencia y marca el consentimiento; en Documentos sube cualquier archivo; luego confirma la matrícula desde Inicio y apruébala en Secretaría.</p></aside></div>`;
+}
+function fReady(x){return {f:x.ficha===100&&x.consent,d:DOCS.every(d=>x.docs[d.k]!=='faltante'&&x.docs[d.k]!=='observado'),sent:S.reqs.some(r=>r.sid===x.id&&r.tipo==='confirmacion'&&r.estado!=='rechazada')}}
+function fInicio(x){
+  const R=fReady(x),c=CM[x.curso],certs=S.reqs.filter(r=>r.sid===x.id&&r.code);
+  const stt=x.estado==='confirmada'?`<div class="status ok"><b>Matrícula ${AN} confirmada</b><span class="sm">${esc(c.nombre)} · expediente completo al ${exp(x)} %</span></div>`:x.estado==='retirada'?`<div class="status bad"><b>Estudiante retirado</b></div>`:`<div class="status"><b>Matrícula ${AN}: pendiente</b><span class="sm">Completa estos pasos antes del cierre del proceso.</span></div>`;
+  const steps=x.estado==='pendiente'?`<div class="steps"><a class="step" href="#familia-datos" style="text-decoration:none;color:inherit"><span class="dot ${R.f?'ok':''}">${R.f?'✓':'1'}</span><span><b>Actualizar datos</b><br><span class="sm mute">Ficha al ${x.ficha} %${x.consent?'':' · falta consentimiento'}</span></span></a>
+  <a class="step" href="#familia-documentos" style="text-decoration:none;color:inherit"><span class="dot ${R.d?'ok':''}">${R.d?'✓':'2'}</span><span><b>Subir documentos</b><br><span class="sm mute">${DOCS.filter(d=>x.docs[d.k]==='faltante'||x.docs[d.k]==='observado').length} por subir</span></span></a>
+  <div class="step"><span class="dot ${R.sent?'ok':''}">${R.sent?'✓':'3'}</span><span style="flex:1"><b>Confirmar matrícula</b><br><span class="sm mute">${R.sent?'Enviada a Secretaría':'Disponible al completar 1 y 2'}</span></span></div></div>
+  ${R.sent?'':`<button class="btn" data-act="fam-confirm" ${R.f&&R.d?'':'disabled'}>Confirmar matrícula ${AN}</button>`}`:'';
+  return `<div><h2>${esc(nm(x))}</h2><p class="sm mute">${esc(c.nombre)} · cédula ${mask(x.ced)}</p></div>${stt}${steps}
+  ${certs.length?`<div class="card"><h3>Documentos listos</h3>${certs.map(r=>`<div class="item"><span class="sm"><b>${esc(TIPOS[r.tipo])}</b><br><span class="code mute">${esc(r.code)}</span></span><button class="btn s ghost" data-act="cert-view" data-code="${esc(r.code)}">Ver</button></div>`).join('')}</div>`:''}
+  <div class="card"><h3>Avisos de la institución</h3><p class="sm">Legalización de matrícula ${AN}: entrega de documentos y confirmación del 1 al 31 de marzo de 2027.</p><p class="sm mute">Fechas de ejemplo.</p></div>`;
+}
+function fDatos(x){
+  const o=(arr,v)=>arr.map(a=>`<option ${a===v?'selected':''}>${esc(a)}</option>`).join('');
+  return `<form id="fDatos" class="steps" novalidate><h2>Ficha de ${esc(x.nombres.split(' ')[0])}</h2>
+  <fieldset><legend>Domicilio</legend><div class="field"><label for="d_dir">Dirección</label><input id="d_dir" value="${esc(x.dir)}" autocomplete="street-address"><span class="err" id="e_dir"></span></div>
+  <div class="field"><label for="d_sec">Sector o recinto</label><select id="d_sec">${o(SECT,x.sector)}</select></div><div class="field"><label for="d_tr">¿Cómo llega a clases?</label><select id="d_tr">${o(TRANS,x.trans)}</select></div></fieldset>
+  <fieldset><legend>Representante legal</legend><div class="field"><label for="d_rn">Nombres completos</label><input id="d_rn" value="${esc(x.rep.nombre)}"><span class="err" id="e_rn"></span></div>
+  <div class="grid2"><div class="field"><label for="d_rc">Cédula</label><input id="d_rc" inputmode="numeric" maxlength="10" value="${esc(x.rep.ced)}"><span class="err" id="e_rc"></span></div><div class="field"><label for="d_rp">Parentesco</label><select id="d_rp">${o(PAR,x.rep.par)}</select></div></div>
+  <div class="grid2"><div class="field"><label for="d_cel">Celular</label><input id="d_cel" inputmode="tel" maxlength="10" value="${esc(x.rep.cel)}"><span class="err" id="e_cel"></span></div><div class="field"><label for="d_mail">Correo (opcional)</label><input id="d_mail" type="email" value="${esc(x.rep.correo)}"><span class="err" id="e_mail"></span></div></div></fieldset>
+  <fieldset><legend>Contacto de emergencia</legend><div class="field"><label for="d_en">Nombre</label><input id="d_en" value="${esc(x.emer.nombre)}"><span class="err" id="e_en"></span></div>
+  <div class="grid2"><div class="field"><label for="d_ec">Celular</label><input id="d_ec" inputmode="tel" maxlength="10" value="${esc(x.emer.cel)}"><span class="err" id="e_ec"></span></div><div class="field"><label for="d_ep">Parentesco</label><select id="d_ep">${o(PAR,x.emer.par||'Abuela')}</select></div></div></fieldset>
+  <fieldset><legend>Para una emergencia (opcional)</legend><div class="field"><label for="d_sal">¿Algo que el personal deba saber?</label><textarea id="d_sal" placeholder="Ej.: alergia a la penicilina">${esc(x.salud)}</textarea><span class="sm mute">Dato sensible: solo lo ven el DECE y las autoridades.</span></div></fieldset>
+  <label class="check"><input type="checkbox" id="d_ok" ${x.consent?'checked':''}><span>Autorizo a la institución a tratar estos datos solo para la gestión escolar de mi representado, conforme a la Ley Orgánica de Protección de Datos Personales. Puedo pedir su acceso, corrección o eliminación en Secretaría.</span></label><span class="err" id="e_ok"></span>
+  <button class="btn">Guardar ficha</button></form>`;
+}
+function fDocs(x){
+  return `<h2>Documentos</h2><p class="sm mute">Formatos PDF, JPG o PNG de hasta 5 MB. Puedes tomar una foto con el celular.</p>
+  <div class="list">${DOCS.map(d=>{const v=x.docs[d.k];return `<div class="item"><div style="flex:1 1 180px"><b class="sm">${d.n}</b><div>${chip(DST,v)}</div></div>${v==='validado'?'':`<label class="btn s ghost" style="display:inline-flex;align-items:center">${v==='faltante'?'Subir':'Reemplazar'}<input type="file" accept="image/*,application/pdf" data-up="${d.k}" style="position:absolute;width:1px;height:1px;opacity:0"></label>`}</div>`}).join('')}</div>
+  <div class="status ok"><span class="sm"><b>No necesitas copia de cédula.</b> La Ley Orgánica para la Optimización y Eficiencia de Trámites Administrativos impide pedir documentos que ya constan en bases de datos públicas.</span></div>`;
+}
+function fTram(x){
+  const rs=S.reqs.filter(r=>r.sid===x.id).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const flow=r=>{const steps=r.tipo==='retiro'?['enviada','revision','autorizar','aprobada']:['enviada','revision','aprobada'];const i=r.estado==='rechazada'?-1:steps.indexOf(r.estado);return `<div class="track">${steps.map((s2,j)=>`<i class="${r.estado==='rechazada'?'bad':j<=i?'on':''}"></i>`).join('')}</div>`};
+  return `<h2>Trámites</h2><form id="fTram" class="card"><div class="field"><label for="t_tipo">¿Qué necesitas?</label><select id="t_tipo"><option value="cert_mat">Certificado de matrícula</option><option value="cert_est">Certificado de promoción</option><option value="correccion">Corrección de datos</option><option value="retiro">Retiro o pase a otra institución</option></select></div>
+  <div id="t_ret" hidden class="steps"><div class="field"><label for="t_mot">Motivo</label><select id="t_mot"><option>Cambio de domicilio</option><option>Traslado a otra institución</option><option>Situación económica</option><option>Salud</option><option>Otro</option></select></div><div class="field"><label for="t_des">Institución de destino (si la conoces)</label><input id="t_des"></div><div class="field"><label for="t_fec">Fecha prevista</label><input id="t_fec" type="date"></div></div>
+  <div class="field"><label for="t_det">Detalle (opcional)</label><textarea id="t_det" rows="2"></textarea></div><button class="btn">Enviar solicitud</button></form>
+  <div class="list">${rs.map(r=>`<div class="item" style="display:block"><div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap"><b class="sm">${esc(TIPOS[r.tipo])}</b>${chip(RST,r.estado)}</div><div class="sm mute">${esc(r.id)} · ${fmt(r.fecha)}${r.obs?' · '+esc(r.obs):''}</div>${flow(r)}${r.code?`<button class="btn s ghost" style="margin-top:8px" data-act="cert-view" data-code="${esc(r.code)}">Ver certificado</button>`:''}</div>`).join('')||'<p class="empty">Todavía no tienes trámites.</p>'}</div>`;
+}
+
+/* ---------- Rectorado ---------- */
+function rectorado(){
+  const a=active(),cf=a.filter(x=>x.estado==='confirmada').length,pct=Math.round(cf/a.length*100),comp=a.filter(x=>exp(x)===100).length,ret=S.students.filter(x=>x.estado==='retirada');
+  const lv=NIVELES.map(n=>{const xs=a.filter(x=>CM[x.curso].nivel===n),c2=xs.filter(x=>x.estado==='confirmada').length;return {n,t:xs.length,c:c2}});
+  const aut=S.reqs.filter(r=>r.estado==='autorizar');
+  const risk=a.filter(x=>x.estado==='pendiente'&&(x.ficha<60||!x.emer.nombre)).sort((p,q)=>p.ficha-q.ficha);
+  const mot={};for(const x of ret){mot[x.retiro.motivo]=(mot[x.retiro.motivo]||0)+1}const mx=Math.max(1,...Object.values(mot));
+  return `<section class="main wide"><div class="head"><div><h1>Matrícula ${AN}: ${pct} % confirmada</h1><p class="mute">${cf} de ${a.length} estudiantes activos al ${fmt(todayIso())}. Faltan ${a.length-cf} confirmaciones.</p></div><a class="btn ghost" href="#secretaria-estudiantes">Ver estudiantes</a></div>
+  <div class="kpis"><div class="kpi"><b>${a.length}</b><span>estudiantes activos</span></div><div class="kpi"><b>${Math.round(comp/a.length*100)} %</b><span>expedientes completos</span></div><div class="kpi alert"><b>${aut.length}</b><span>retiros o pases por autorizar</span></div><div class="kpi"><b>${ret.length}</b><span>retiros en el año lectivo</span></div></div>
+  <div class="cols"><div class="card"><h2>Avance por nivel</h2><div class="legend"><span><i style="background:var(--ok)"></i>Confirmada</span><span><i style="background:var(--warn)"></i>Pendiente</span></div>
+  <div class="bars">${lv.map(l=>`<div class="brow"><span>${esc(l.n)}</span><div class="bar"><i style="width:${l.c/l.t*100}%;background:var(--ok)"></i><i style="width:${(l.t-l.c)/l.t*100}%;background:var(--warn)"></i></div><span class="sm" style="white-space:nowrap"><b>${Math.round(l.c/l.t*100)} %</b> de ${l.t}</span></div>`).join('')}</div></div>
+  <div class="card"><h2>Por autorizar</h2><div class="list">${aut.map(r=>reqItem(r,'rec')).join('')||'<p class="empty">No hay retiros ni pases esperando su autorización.</p>'}</div></div></div>
+  <div class="cols"><div class="card"><h2>Alerta de permanencia</h2><p class="sm mute">${risk.length} estudiantes con matrícula pendiente y ficha incompleta o sin contacto de emergencia. Conviene llamar a sus familias antes del cierre.</p>
+  <div class="scroll"><table class="tbl stack"><thead><tr><th>Estudiante</th><th>Curso</th><th class="n">Ficha</th><th>Celular</th></tr></thead><tbody>${risk.slice(0,7).map(x=>`<tr class="row" data-act="open" data-id="${x.id}" tabindex="0"><td>${esc(nm(x))}</td><td>${esc(CM[x.curso].nombre)}</td><td class="n">${x.ficha} %</td><td style="white-space:nowrap">${esc(x.rep.cel)}</td></tr>`).join('')}</tbody></table></div></div>
+  <div class="card"><h2>Retiros del año por motivo</h2><div class="bars">${Object.entries(mot).sort((p,q)=>q[1]-p[1]).map(([k,v])=>`<div class="brow"><span>${esc(k)}</span><div class="bar"><i style="width:${v/mx*100}%;background:var(--coral)"></i></div><span class="sm"><b>${v}</b></span></div>`).join('')||'<p class="empty">Sin retiros.</p>'}</div><p class="sm mute">Registrar el motivo permite detectar a tiempo causas que la institución puede atender.</p></div></div></section>`;
+}
+
+/* ---------- Router y eventos ---------- */
+function route(){
+  const h=(location.hash.slice(1)||'secretaria').split('-');const role=['familia','secretaria','rectorado'].includes(h[0])?h[0]:'secretaria';const sub=h.slice(1).join('-');
+  ensureLogo();applyTheme();renderBrand();
+  document.querySelectorAll('.roles a').forEach(a=>a.classList.toggle('on',a.dataset.r===role));
+  $('#app').innerHTML=role==='familia'?familia(sub):role==='rectorado'?rectorado():secretaria(sub);
+  const t=$('#t_tipo');if(t)t.addEventListener('change',()=>{$('#t_ret').hidden=t.value!=='retiro'});
+}
+const rerender=()=>{route();const d=$('#dlg');if(d.open&&ui.xid&&$('#dlgBody .tabs'))expediente(ui.xid)};
+function approve(r){
+  const x=st(r.sid);r.estado='aprobada';
+  if(r.tipo==='confirmacion'){x.estado='confirmada';addLog('Secretaría',x.id,'Aprobó la confirmación de matrícula '+AN)}
+  else if(r.tipo==='cert_mat'||r.tipo==='cert_est'){const code=genCode();r.code=code;S.certs.push({code,sid:x.id,tipo:TIPOS[r.tipo],fecha:todayIso()});addLog('Secretaría',x.id,'Emitió '+TIPOS[r.tipo].toLowerCase()+' '+code)}
+  else addLog('Secretaría',x.id,'Aprobó '+TIPOS[r.tipo].toLowerCase());
+}
+document.addEventListener('click',e=>{
+  const el=e.target.closest('[data-act]');if(!el)return;const a=el.dataset.act,id=el.dataset.id;
+  if(el.tagName==='A')e.preventDefault();
+  const R=()=>S.reqs.find(r=>r.id===id);
+  switch(a){
+    case 'open':ui.xtab='datos';expediente(id);return;
+    case 'close':$('#dlg').close();ui.xid=null;return;
+    case 'xtab':ui.xtab=el.dataset.t;expediente(ui.xid);return;
+    case 'page':ui.page=+el.dataset.n;route();return;
+    case 'rtab':ui.rtab=el.dataset.t;route();return;
+    case 'child':ui.child=id;route();return;
+    case 'doc-ok':{const x=st(id);x.docs[el.dataset.k]='validado';addLog('Secretaría',id,'Validó: '+DOCS.find(d=>d.k===el.dataset.k).n);toast('Documento validado');break}
+    case 'doc-obs':{const x=st(id);x.docs[el.dataset.k]='observado';addLog('Secretaría',id,'Observó: '+DOCS.find(d=>d.k===el.dataset.k).n+' (ilegible)');toast('Se pidió a la familia reemplazar el documento');break}
+    case 'req-ok':approve(R());toast('Solicitud aprobada');break;
+    case 'req-no':{const r=R();r.estado='rechazada';r.obs='Devuelta por Secretaría: revisar la información';addLog('Secretaría',r.sid,'Devolvió '+TIPOS[r.tipo].toLowerCase());toast('Solicitud devuelta a la familia');break}
+    case 'req-fwd':{const r=R();r.estado='autorizar';addLog('Secretaría',r.sid,'Validó el retiro y lo envió a Rectorado');toast('Enviado a Rectorado para autorización');break}
+    case 'req-auth':{const r=R(),x=st(r.sid);r.estado='aprobada';x.estado='retirada';x.retiro={motivo:r.motivo||'Otro',fecha:todayIso()};addLog('Rectorado',x.id,'Autorizó el retiro o pase');toast('Retiro autorizado; el cupo queda libre');break}
+    case 'req-back':{const r=R();r.estado='revision';r.obs='Rectorado pidió completar información';addLog('Rectorado',r.sid,'Devolvió el retiro a Secretaría');toast('Devuelto a Secretaría');break}
+    case 'ventanilla':{const x=st(id);x.estado='confirmada';x.consent=true;addLog('Secretaría',id,'Confirmó la matrícula en ventanilla (atención presencial)');toast('Matrícula confirmada en ventanilla');break}
+    case 'cert':{const x=st(id),code=genCode();S.certs.push({code,sid:id,tipo:'Certificado de matrícula',fecha:todayIso()});S.reqs.push({id:'S-'+String(++S.seq.r).padStart(4,'0'),tipo:'cert_mat',sid:id,estado:'aprobada',fecha:todayIso(),code,det:'Emitido en ventanilla'});addLog('Secretaría',id,'Emitió certificado de matrícula '+code);save();route();certView(code);return}
+    case 'cert-view':certView(el.dataset.code);ui.xid=null;return;
+    case 'verify-open':ui.xid=null;verifyView();return;
+    case 'fam-confirm':{const x=st(ui.child);S.reqs.push({id:'S-'+String(++S.seq.r).padStart(4,'0'),tipo:'confirmacion',sid:x.id,estado:'enviada',fecha:todayIso()});addLog('Familia',x.id,'Envió la confirmación de matrícula '+AN);toast('Confirmación enviada a Secretaría');break}
+    case 'inst-demo':S.inst={...INST_DEMO};addLog('Secretaría',null,'Cargó la institución de ejemplo');toast('Ahora el sistema muestra otra institución');break;
+    case 'inst-reset':S.inst={...INST0};toast('Configuración original restaurada');break;
+    case 'logo-del':S.inst.logo=null;S.inst.logoOff=true;toast('Logo quitado');break;
+    case 'csv':ui.ec=$('#ec').value;ui.et=$('#et').value;makeCsv();route();return;
+    case 'copy':navigator.clipboard?.writeText(ui.csv).then(()=>toast('Copiado al portapapeles'),()=>{$('#csvOut').select();toast('Selecciona y copia con Ctrl+C')});return;
+    case 'reset':{const keep=S.inst;S=seed();S.inst=keep;}Object.assign(ui,{page:1,q:'',fc:'',fe:'',fd:'',child:'E-0001',csv:''});save();route();toast('Demo reiniciada');return;
+  }
+  save();rerender();
+});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr[data-act]'))e.target.click()});
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='fq'){ui.q=t.value;ui.page=1;const p=t.selectionStart;route();const n=$('#fq');n.focus();n.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{const t=e.target;
+  if(['fc','fe','fd'].includes(t.id)){ui[t.id]=t.value;ui.page=1;route();return}
+  if(t.id==='c_logo'){const f=t.files&&t.files[0];if(!f)return;if(f.size>3*1024*1024){toast('El logo supera 3 MB');return}const rd=new FileReader();rd.onload=()=>{const img=new Image();img.onload=()=>{const m=256,k=Math.min(1,m/Math.max(img.width,img.height)),cv=document.createElement('canvas');cv.width=Math.round(img.width*k);cv.height=Math.round(img.height*k);cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);S.inst.logo=cv.toDataURL('image/png');S.inst.logoOff=false;save();route();toast('Logo cargado')};img.onerror=()=>toast('No se pudo leer la imagen');img.src=rd.result};rd.readAsDataURL(f);return}
+  if(t.dataset.up){const f=t.files&&t.files[0];if(!f)return;if(f.size>5*1024*1024){toast('El archivo supera 5 MB');return}const x=st(ui.child);x.docs[t.dataset.up]='revision';addLog('Familia',x.id,'Subió '+DOCS.find(d=>d.k===t.dataset.up).n+' ('+f.name+')');save();route();toast('Documento enviado a revisión')}
+});
+document.addEventListener('submit',e=>{
+  e.preventDefault();const f=e.target;
+  if(f.id==='fInst'){const v=k=>$('#'+k).value.trim();if(!v('c_nom')||!v('c_corto')){toast('El nombre es obligatorio');return}Object.assign(S.inst,{nombre:v('c_nom'),corto:v('c_corto'),lugar:v('c_lugar'),amie:v('c_amie').toUpperCase(),color:v('c_color')});addLog('Secretaría',null,'Actualizó la configuración de la institución');save();route();toast('Configuración guardada');return}
+  if(f.id==='fVer'){const code=$('#vcode').value.trim().toUpperCase();const ce=S.certs.find(c=>c.code===code);const x=ce&&st(ce.sid);
+    verifyView({code,html:ce?`<div class="status ok"><b>Documento auténtico</b><span class="sm">${esc(ce.tipo)} de ${esc(nm(x))}, ${esc(CM[x.curso].nombre)}, emitido el ${fmt(ce.fecha)}.</span></div>`:`<div class="status bad"><b>No encontramos ese código</b><span class="sm">Revisa que esté bien escrito. Un certificado sin código válido no fue emitido por la institución.</span></div>`});return}
+  if(f.id==='fDatos'){const x=st(ui.child),v=k=>$('#'+k).value.trim(),E={};
+    if(v('d_dir').length<5)E.dir='Escribe la dirección o una referencia.';
+    if(v('d_rn').split(/\s+/).length<2)E.rn='Escribe nombres y apellidos.';
+    if(!validCed(v('d_rc')))E.rc='Cédula no válida: revisa los 10 dígitos.';
+    if(!/^09\d{8}$/.test(v('d_cel')))E.cel='Celular de 10 dígitos que empiece en 09.';
+    if(v('d_mail')&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v('d_mail')))E.mail='Correo no válido.';
+    if(v('d_en').split(/\s+/).filter(Boolean).length<2)E.en='Indica a quién llamar.';
+    if(!/^09\d{8}$/.test(v('d_ec')))E.ec='Celular de 10 dígitos que empiece en 09.';
+    if(!$('#d_ok').checked)E.ok='Necesitamos tu autorización para guardar la ficha.';
+    for(const k of ['dir','rn','rc','cel','mail','en','ec','ok'])$('#e_'+k).textContent=E[k]||'';
+    if(Object.keys(E).length){toast('Revisa los campos marcados');f.querySelector('.err:not(:empty)')?.previousElementSibling?.focus?.();return}
+    Object.assign(x,{dir:v('d_dir'),sector:v('d_sec'),trans:v('d_tr'),salud:v('d_sal'),consent:true,ficha:100,act:todayIso()});
+    Object.assign(x.rep,{nombre:v('d_rn'),ced:v('d_rc'),par:v('d_rp'),cel:v('d_cel'),correo:v('d_mail')});
+    x.emer={nombre:v('d_en'),cel:v('d_ec'),par:v('d_ep')};
+    for(const k of S.students)if(k.rep.ced==='1309825477'&&k.id!==x.id&&v('d_rc')==='1309825477')Object.assign(k.rep,{nombre:v('d_rn'),cel:v('d_cel'),correo:v('d_mail')});
+    addLog('Familia',x.id,'Actualizó la ficha del estudiante');save();location.hash='familia-inicio';route();toast('Ficha guardada');return}
+  if(f.id==='fTram'){const x=st(ui.child),tipo=$('#t_tipo').value,r={id:'S-'+String(++S.seq.r).padStart(4,'0'),tipo,sid:x.id,estado:'enviada',fecha:todayIso(),det:$('#t_det').value.trim()};
+    if(tipo==='retiro')Object.assign(r,{motivo:$('#t_mot').value,destino:$('#t_des').value.trim(),fechaR:$('#t_fec').value});
+    S.reqs.push(r);addLog('Familia',x.id,'Solicitó '+TIPOS[tipo].toLowerCase());save();route();toast('Solicitud '+r.id+' enviada')}
+});
+$('#dlg').addEventListener('close',()=>{ui.xid=null});
+window.addEventListener('hashchange',()=>{if($('#dlg').open)$('#dlg').close();route();window.scrollTo(0,0)});
+const start=d=>{S=(d&&d.students)?d:(load()||seed());if(!S.inst)S.inst={...INST0};route()};
+start({});
+}
+</script>
+</body>
+</html>
